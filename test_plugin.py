@@ -54,7 +54,7 @@ class PluginTest(unittest.TestCase):
         self.fail("no reply")
 
     def test_registration_and_permissions(self) -> None:
-        self.assertEqual(self.page.get_name(), "Принтер")
+        self.assertEqual(self.page.get_name(), "MKS Printer")
         self.assertTrue(self.ns["_perms"]["threading"])
         self.assertEqual(self.ns["_perms"]["fs_readwrite"], [str(self.ns["CONFIG_PATH"]), str(self.ns["HISTORY_PATH"]), str(self.ns["HISTORY_PATH"]) + ".current"])
         self.assertNotIn("network_socket", self.ns["_perms"])

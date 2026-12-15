@@ -93,7 +93,7 @@ def route(msg: dict) -> tuple:
 
 class PrinterPage(orca.pages.PagesPluginCapabilityBase):
     def get_name(self):
-        return "Принтер"
+        return "MKS Printer"
 
     def get_ui(self):
         return PAGE.replace("<main>", SHIM + "<main>", 1)
