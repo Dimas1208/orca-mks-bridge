@@ -226,7 +226,7 @@ class FilesTest(HttpBase, unittest.TestCase):
     def test_delete_file_from_list(self) -> None:
         self.start(IDLE_COLD)
         self.assertEqual(self.post({"action": "delete_file", "name": "a.gcode"})[0], 200)
-        self.assertIn("M30 1:/a.gcode", self.p.commands())
+        self.assertIn("M30 a.gcode", self.p.commands())
 
     def test_unknown_or_unsafe_name_rejected(self) -> None:
         self.start(IDLE_COLD)

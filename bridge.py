@@ -207,7 +207,7 @@ def file_action(action: str, name: Any, files: list[str]) -> list[str]:
         raise ValueError("Такого файла нет на карте")
     if action == "print_file":
         return [f"M23 {DRIVE}{name}", "M24"]
-    return [f"M30 {DRIVE}{name}"]
+    return [f"M30 {name}"]
 
 
 def send(host: str, port: int, lines: list[str], timeout: float = 3.0, gap: float = 0.0) -> str | None:
