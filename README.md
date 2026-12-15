@@ -1,92 +1,96 @@
-# MKS Printer — плагин для OrcaSlicer
+*English | [Русский](README.ru.md)*
 
-Вкладка «MKS Printer» прямо внутри OrcaSlicer для принтеров с WiFi-модулем MKS
-(проверено на **Flying Bear Ghost 6**). Показывает статус печати, температуры,
-список файлов на SD-карте и журнал прошлых печатей — без отдельных программ
-и без автозапуска чего-либо в фоне.
+# MKS Printer — OrcaSlicer plugin
 
-![пример вкладки](docs/screenshot.png) <!-- при желании добавьте свой скриншот -->
+An "MKS Printer" tab right inside OrcaSlicer for printers with an MKS WiFi
+module (tested on a **Flying Bear Ghost 6**). Shows print status,
+temperatures, the SD card file list, and a log of past prints — no separate
+app, nothing running in the background.
 
-## Что умеет
+![tab example](docs/screenshot.png) <!-- add your own screenshot if you like -->
 
-- Статус печати: прогресс, прошедшее и оставшееся время, название файла.
-- Температуры сопла и стола — текущие значения и график за последние 20 минут.
-- Преднагрев на заданную температуру.
-- Позиционирование головы (джог) и домой (G28).
-- Загрузка/выгрузка филамента — кнопки активны только когда сопло нагрето,
-  чтобы не повредить шестерни подачи на холодную.
-- Список файлов на SD-карте: запуск печати и удаление.
-- Журнал печатей: что и когда печаталось, сколько заняло, чем закончилось.
+## Features
 
-## Установка (macOS)
+- Print status: progress, elapsed/remaining time, file name.
+- Nozzle and bed temperatures — current values and a chart for the last
+  20 minutes.
+- Preheat to a target temperature.
+- Head jog and home (G28).
+- Filament load/unload — buttons are only active once the nozzle is hot,
+  to avoid grinding a cold extruder gear.
+- SD card file list: start a print or delete a file.
+- Print log: what was printed, when, how long it took, how it ended.
 
-1. Скачайте `Установить MKS Printer.command` из раздела [Releases](../../releases)
-   или из папки `plugin/` этого репозитория.
-2. Дважды щёлкните по файлу. Откроется Терминал и сам разложит плагин в нужную
-   папку OrcaSlicer.
-   - Если macOS откажется запускать файл («неизвестный разработчик»),
-     щёлкните по нему правой кнопкой → **Открыть**.
-   - OrcaSlicer на момент установки должна быть закрыта — установщик сам
-     об этом напомнит.
-3. Запустите OrcaSlicer. Откройте окно **Plugins → Browse plugins** (или
-   соответствующий пункт меню) и включите плагин **MKS Printer**.
-   Если вкладки не видно — проверьте число видимых страниц плагинов в
+## Installation (macOS)
+
+1. Download `Установить MKS Printer.command` from [Releases](../../releases)
+   or from this repo's `plugin/` folder.
+2. Double-click it. A Terminal window opens and copies the plugin into
+   OrcaSlicer's plugin folder.
+   - If macOS refuses to run it ("unknown developer"), right-click it →
+     **Open**.
+   - OrcaSlicer must be closed while installing — the installer will remind
+     you if it's running.
+3. Launch OrcaSlicer. Open **Plugins → Browse plugins** (or the equivalent
+   menu item) and enable the **MKS Printer** plugin. If the tab doesn't show
+   up, check the number of visible plugin pages in
    **Preferences → General → Plugins**.
-4. При первом запуске подтвердите запросы на доступ (к файлам настроек и к
-   сети для подключения к принтеру).
-5. На вкладке **MKS Printer** нажмите ⚙, введите IP-адрес принтера и порт
-   (обычно **8080**), сохраните.
+4. On first launch, approve the permission prompts (for the settings file
+   and for network access to the printer).
+5. On the **MKS Printer** tab, click ⚙, enter the printer's IP address and
+   port (usually **8080**), and save.
 
-IP своего принтера можно посмотреть на экране принтера в настройках сети
-или в списке подключённых устройств вашего роутера.
+You can find your printer's IP on the printer's screen, under network
+settings, or in your router's list of connected devices.
 
 ### Windows
 
-Скачайте `Установить MKS Printer.bat` из [релизов](../../releases) и
-запустите двойным кликом — установщик сам найдёт папку данных OrcaSlicer
-(`%APPDATA%\OrcaSlicer`) и положит туда плагин. Не проверено на реальной
-машине — если попробуете, напишите, получилось ли.
+Download `Установить MKS Printer.bat` from [Releases](../../releases) and
+double-click it — the installer locates OrcaSlicer's data folder
+(`%APPDATA%\OrcaSlicer`) and copies the plugin there. Not yet verified on a
+real machine — if you try it, please report back whether it worked.
 
 ### Linux
 
-Готового установщика пока нет. Плагин — обычный `.py`-файл; его можно
-вручную положить в папку плагинов OrcaSlicer на вашей системе (там же, где
-на Mac — `orca_plugins/mks_printer/mks_printer.py`) и включить через
+No installer yet. The plugin is a plain `.py` file; you can copy it
+manually into OrcaSlicer's plugin folder on your system (same layout as on
+macOS — `orca_plugins/mks_printer/mks_printer.py`) and enable it via
 Plugins → Browse plugins → Install local plugin.
 
-## Важно знать
+## Good to know
 
-- Протокол проверен на одной конкретной прошивке MKS WiFi (Flying Bear
-  Ghost 6). На других принтерах с MKS-модулем список файлов SD-карты или
-  команды печати/удаления могут отвечать иначе и не заработать с первого
-  раза.
-- Плагин не содержит защиты от ошибочных нажатий, кроме встроенных проверок
-  (например, кнопки филамента блокируются на холодном сопле). Управляйте
-  принтером обдуманно — это прямой доступ к командам станка.
-- Автор пользуется этим на одном принтере и одной версии OrcaSlicer;
-  широкого тестирования на разном железе и ОС не было.
+- The protocol was verified against one specific MKS WiFi firmware (Flying
+  Bear Ghost 6). Other printers with an MKS module may respond differently
+  to the SD file list or print/delete commands and might not work out of
+  the box.
+- The plugin has no safeguards against mistaken clicks beyond the built-in
+  checks (e.g. filament buttons are disabled on a cold nozzle). Use it
+  deliberately — it's direct access to machine commands.
+- The author uses this on one printer and one OrcaSlicer version; it hasn't
+  been broadly tested across hardware or OSes.
 
-## Если не работает
+## If it doesn't work
 
-Опишите в [Issues](../../issues) модель принтера, версию прошивки MKS,
-версию OrcaSlicer и что показывает вкладка **Diagnostics** в окне Plugins
-(если плагин вообще не загрузился) или текст ошибки на вкладке «MKS Printer».
+In [Issues](../../issues), describe your printer model, MKS firmware
+version, OrcaSlicer version, and whatever the **Diagnostics** tab in the
+Plugins window shows (if the plugin failed to load at all) or the error
+text shown on the **MKS Printer** tab.
 
-## Сборка из исходников
+## Building from source
 
-Нужен только Python 3 (стандартная библиотека, без внешних пакетов):
+Only Python 3 is required (standard library, no external packages):
 
 ```bash
 python3 build_plugin.py
 ```
 
-Соберёт `plugin/mks_printer/mks_printer.py` (сам плагин, один файл — так
-требует OrcaSlicer) и `plugin/Установить MKS Printer.command` (установщик
-для macOS с вшитым плагином).
+Produces `plugin/mks_printer/mks_printer.py` (the plugin itself — a single
+file, as OrcaSlicer requires) and `plugin/Установить MKS Printer.command` /
+`.bat` (installers with the plugin embedded, for macOS and Windows).
 
-Тесты: `python3 -m unittest`.
+Tests: `python3 -m unittest`.
 
-## Лицензия
+## License
 
-MIT — см. [LICENSE](LICENSE). Используйте, меняйте и распространяйте
-свободно; автор не несёт ответственности за последствия использования.
+MIT — see [LICENSE](LICENSE). Use, modify and distribute freely; the author
+is not liable for any consequences of use.
