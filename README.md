@@ -7,8 +7,6 @@ module (tested on a **Flying Bear Ghost 6**). Shows print status,
 temperatures, the SD card file list, and a log of past prints — no separate
 app, nothing running in the background.
 
-![tab example](docs/screenshot.png) <!-- add your own screenshot if you like -->
-
 ## Features
 
 - Print status: progress, elapsed/remaining time, file name.

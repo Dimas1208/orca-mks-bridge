@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Принтер</title>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MKS Printer</title>
 <style>
 :root{
   --bg:#111418;--surface:#181c22;--inset:#0e1115;--hair:#252b34;--hair2:#323a46;
@@ -20,6 +20,7 @@ section{padding:22px 0;border-top:1px solid var(--hair)}
 /* header */
 header{display:flex;justify-content:space-between;align-items:center;padding-bottom:20px}
 header h1{margin:0;font-size:20px;font-weight:650;letter-spacing:-.01em}
+.hdr-right{display:flex;align-items:center;gap:10px}
 .badge{display:inline-flex;align-items:center;gap:8px;padding:5px 14px 5px 11px;border-radius:99px;
   font-size:13px;font-weight:600;background:#222831;color:var(--dim)}
 .badge::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
@@ -115,6 +116,7 @@ button.danger{background:#3b1e1b;border-color:#7a3a33}button.danger:hover:not(:d
 .empty{color:var(--dim);font-size:13px;padding:6px 0}
 .res.done{color:#7bd88f}.res.stopped{color:var(--heat)}
 #cfgBtn{display:none;min-height:30px;padding:0 10px}
+#langBtn{min-height:30px;padding:0 10px;font-weight:650;font-size:12px}
 #cfg{display:none;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
 #cfg.open{display:flex}
 #cfg input{background:var(--inset);color:var(--tx);border:1px solid var(--hair2);border-radius:6px;padding:6px 8px;min-height:34px;font:inherit}
@@ -122,14 +124,17 @@ button.danger{background:#3b1e1b;border-color:#7a3a33}button.danger:hover:not(:d
 </style>
 <main>
  <header>
-  <h1>Принтер</h1>
-  <span id="badge" class="badge">Подключение</span>
-  <button id="cfgBtn" title="Адрес принтера" aria-label="Настройки">⚙</button>
+  <h1 data-i18n="appTitle">MKS Printer</h1>
+  <div class="hdr-right">
+   <span id="badge" class="badge" data-i18n="connecting">Connecting</span>
+   <button id="langBtn" aria-label="Language">RU</button>
+   <button id="cfgBtn" title="Printer address" aria-label="Settings">⚙</button>
+  </div>
  </header>
  <div id="cfg">
-  <input id="cfgHost" placeholder="IP принтера, например 192.168.1.50" aria-label="IP принтера">
-  <input id="cfgPort" type="number" min="1" max="65535" value="8080" aria-label="Порт">
-  <button id="cfgSave">Сохранить</button>
+  <input id="cfgHost" placeholder="Printer IP, e.g. 192.168.1.50" aria-label="Printer IP">
+  <input id="cfgPort" type="number" min="1" max="65535" value="8080" aria-label="Port">
+  <button id="cfgSave" data-i18n="save">Save</button>
  </div>
 
  <section class="print">
@@ -137,18 +142,21 @@ button.danger{background:#3b1e1b;border-color:#7a3a33}button.danger:hover:not(:d
   <div class="read">
    <div class="pct"><span id="pct">—</span><small>%</small></div>
    <div class="file" id="file"></div>
-   <div class="times"><div>Прошло<b id="elapsed">—</b></div><div>Осталось<b id="left">—</b></div></div>
+   <div class="times">
+    <div><span data-i18n="elapsedLbl">Elapsed</span><b id="elapsed">—</b></div>
+    <div><span data-i18n="remainingLbl">Remaining</span><b id="left">—</b></div>
+   </div>
   </div>
  </section>
 
  <div class="cols">
   <section>
-   <h2>Температура</h2>
+   <h2 data-i18n="temperature">Temperature</h2>
    <div class="gauges">
     <div class="gauge" id="gN"><div class="tube"><i id="nozzleG"></i><em id="nozzleM"></em></div>
-     <div><span>Сопло</span><b id="nozzle">—</b><small id="nozzleT"></small></div></div>
+     <div><span data-i18n="nozzle">Nozzle</span><b id="nozzle">—</b><small id="nozzleT"></small></div></div>
     <div class="gauge" id="gB"><div class="tube"><i id="bedG"></i><em id="bedM"></em></div>
-     <div><span>Стол</span><b id="bed">—</b><small id="bedT"></small></div></div>
+     <div><span data-i18n="bed">Bed</span><b id="bed">—</b><small id="bedT"></small></div></div>
    </div>
    <div class="presets">
     <button class="heat ctl" data-act='{"action":"preheat","nozzle":200,"bed":60}'>PLA 200 / 60</button>
@@ -156,66 +164,156 @@ button.danger{background:#3b1e1b;border-color:#7a3a33}button.danger:hover:not(:d
     <button class="heat ctl" data-act='{"action":"preheat","nozzle":250,"bed":100}'>ABS 250 / 100</button>
    </div>
    <div class="manual">
-    <input id="tn" type="number" min="0" max="260" placeholder="Сопло, °C" aria-label="Температура сопла">
-    <input id="tb" type="number" min="0" max="110" placeholder="Стол, °C" aria-label="Температура стола">
-    <button class="heat ctl" id="setT">Нагреть</button>
-    <button class="cool ctl" data-act='{"action":"cooldown"}'>Остудить</button>
+    <input id="tn" type="number" min="0" max="260" placeholder="Nozzle, °C" aria-label="Nozzle temperature">
+    <input id="tb" type="number" min="0" max="110" placeholder="Bed, °C" aria-label="Bed temperature">
+    <button class="heat ctl" id="setT" data-i18n="heatBtn">Heat</button>
+    <button class="cool ctl" data-act='{"action":"cooldown"}' data-i18n="coolBtn">Cool down</button>
    </div>
   </section>
 
   <section>
-   <h2>Положение головы</h2>
+   <h2 data-i18n="headPos">Head position</h2>
    <div class="motion">
     <div class="pad">
-     <span></span><button class="ctl jog" data-axis="y" data-sign="1" aria-label="Y плюс">▲</button><span></span>
-     <button class="ctl jog" data-axis="x" data-sign="-1" aria-label="X минус">◀</button>
-     <button class="ctl home" data-act='{"action":"home","axes":"xy"}' title="Домой по X и Y" aria-label="Домой по X и Y">⌂</button>
-     <button class="ctl jog" data-axis="x" data-sign="1" aria-label="X плюс">▶</button>
-     <span></span><button class="ctl jog" data-axis="y" data-sign="-1" aria-label="Y минус">▼</button><span></span>
+     <span></span><button class="ctl jog" data-axis="y" data-sign="1" aria-label="Y plus">▲</button><span></span>
+     <button class="ctl jog" data-axis="x" data-sign="-1" aria-label="X minus">◀</button>
+     <button class="ctl home" data-act='{"action":"home","axes":"xy"}' title="Home X and Y" aria-label="Home X and Y">⌂</button>
+     <button class="ctl jog" data-axis="x" data-sign="1" aria-label="X plus">▶</button>
+     <span></span><button class="ctl jog" data-axis="y" data-sign="-1" aria-label="Y minus">▼</button><span></span>
     </div>
     <div class="zcol">
-     <button class="ctl jog" data-axis="z" data-sign="1" aria-label="Z плюс">Z ▲</button>
-     <button class="ctl home" data-act='{"action":"home","axes":"z"}' title="Домой по Z">Z ⌂</button>
-     <button class="ctl jog" data-axis="z" data-sign="-1" aria-label="Z минус">Z ▼</button>
+     <button class="ctl jog" data-axis="z" data-sign="1" aria-label="Z plus">Z ▲</button>
+     <button class="ctl home" data-act='{"action":"home","axes":"z"}' title="Home Z">Z ⌂</button>
+     <button class="ctl jog" data-axis="z" data-sign="-1" aria-label="Z minus">Z ▼</button>
     </div>
    </div>
-   <div class="labelled">Шаг, мм <span class="seg" id="steps"></span></div>
-   <div class="labelled"><button class="ctl" data-act='{"action":"home","axes":"all"}'>Домой по всем осям</button></div>
+   <div class="labelled"><span data-i18n="step">Step, mm</span> <span class="seg" id="steps"></span></div>
+   <div class="labelled"><button class="ctl" data-act='{"action":"home","axes":"all"}' data-i18n="homeAll">Home all axes</button></div>
   </section>
  </div>
 
  <section>
-  <h2>Филамент</h2>
+  <h2 data-i18n="filament">Filament</h2>
   <div class="fil">
-   <button class="ctl fil" data-dir="load">Подать</button>
-   <button class="ctl fil" data-dir="unload">Выгрузить</button>
-   <span class="seg" id="lens" aria-label="Длина, мм"></span>
+   <button class="ctl fil" data-dir="load" data-i18n="load">Load</button>
+   <button class="ctl fil" data-dir="unload" data-i18n="unload">Unload</button>
+   <span class="seg" id="lens" aria-label="Length, mm"></span>
    <span class="hint" id="filHint"></span>
   </div>
  </section>
  <section>
-  <h2>График температур</h2>
-  <svg id="chart" viewBox="0 0 600 170" role="img" aria-label="График температур сопла и стола"></svg>
-  <div class="legend"><span><i style="background:var(--heat)"></i>Сопло <b id="cN">—</b></span><span><i style="background:var(--cool)"></i>Стол <b id="cB">—</b></span><span>пунктир — цель, последние 20 минут</span></div>
+  <h2 data-i18n="chartTitle">Temperature chart</h2>
+  <svg id="chart" viewBox="0 0 600 170" role="img" aria-label="Nozzle and bed temperature chart"></svg>
+  <div class="legend">
+   <span><i style="background:var(--heat)"></i><span data-i18n="nozzle">Nozzle</span> <b id="cN">—</b></span>
+   <span><i style="background:var(--cool)"></i><span data-i18n="bed">Bed</span> <b id="cB">—</b></span>
+   <span data-i18n="legendDashed">dashed — target, last 20 min</span>
+  </div>
  </section>
 
  <section>
-  <h2>Файлы на SD-карте</h2>
-  <div class="manual"><button id="reloadFiles">Обновить список</button><span class="hint" id="filesHint">Список запрашивается только по кнопке и только в ожидании.</span></div>
+  <h2 data-i18n="filesTitle">SD card files</h2>
+  <div class="manual"><button id="reloadFiles" data-i18n="refresh">Refresh list</button><span class="hint" id="filesHint" data-i18n="filesHintDefault">The list is only requested on click, and only while idle.</span></div>
   <div id="files"></div>
  </section>
 
  <section>
-  <h2>Журнал печатей</h2>
-  <div id="journal"><div class="empty">Пока пусто.</div></div>
+  <h2 data-i18n="journalTitle">Print log</h2>
+  <div id="journal"><div class="empty" data-i18n="journalEmpty">Nothing yet.</div></div>
  </section>
 </main>
 <div id="msg" role="status"></div>
 <script>
 const $=id=>document.getElementById(id);
-const NAMES={printing:"Печатает",paused:"Пауза",idle:"Ожидание"};
 const MAX={nozzle:260,bed:110};
-let state=null,nozzle=null,step=1,mm=50;
+let state=null,nozzle=null,step=1,mm=50,lastStatus=null;
+
+const STRINGS={
+ ru:{
+  appTitle:"Принтер",connecting:"Подключение",nodata:"Нет данных",nolink:"Нет связи",
+  printing:"Печатает",paused:"Пауза",idle:"Ожидание",noFile:"Файл не выбран",
+  elapsedLbl:"Прошло",remainingLbl:"Осталось",
+  temperature:"Температура",nozzle:"Сопло",bed:"Стол",target:"цель",off:"выключен",
+  nozzleTempAria:"Температура сопла",bedTempAria:"Температура стола",
+  heatBtn:"Нагреть",coolBtn:"Остудить",
+  headPos:"Положение головы",
+  yPlus:"Y плюс",yMinus:"Y минус",xPlus:"X плюс",xMinus:"X минус",
+  homeXY:"Домой по X и Y",homeZ:"Домой по Z",zPlus:"Z плюс",zMinus:"Z минус",
+  step:"Шаг, мм",homeAll:"Домой по всем осям",
+  filament:"Филамент",load:"Подать",unload:"Выгрузить",length:"Длина, мм",
+  filIdleOnly:"Доступно, когда принтер в ожидании.",
+  filHot:"Сопло нагрето, можно подавать и выгружать.",
+  filCold:"Подача включится, когда сопло нагреется до 180 °C.",
+  chartTitle:"График температур",chartAria:"График температур сопла и стола",
+  chartAgo:"−20 мин",chartNow:"сейчас",legendDashed:"пунктир — цель, последние 20 минут",
+  filesTitle:"Файлы на SD-карте",refresh:"Обновить список",
+  filesHintDefault:"Список запрашивается только по кнопке и только в ожидании.",
+  filesRequesting:"Запрашиваю…",filesCount:n=>"Файлов: "+n,filesEmpty:"На карте нет G-code файлов.",
+  printBtn:"Печатать",deleteBtn:"Удалить",confirmBtn:"Подтвердить",
+  bridgeDown:"Мостик не отвечает",printStarted:"Печать запущена",fileDeleted:"Файл удалён",genericError:"Ошибка",
+  journalTitle:"Журнал печатей",journalEmpty:"Пока пусто.",done:"Готово",stopped:n=>"Прервано, "+n+"%",
+  sent:"Отправлено",enterTemp:"Введите температуру",saved:"Сохранено",save:"Сохранить",
+  printerIpPh:"IP принтера, например 192.168.1.50",printerIpAria:"IP принтера",portAria:"Порт",
+  cfgTitle:"Адрес принтера",cfgAria:"Настройки",langSwitchTitle:"Переключить язык",
+ },
+ en:{
+  appTitle:"MKS Printer",connecting:"Connecting",nodata:"No data",nolink:"No connection",
+  printing:"Printing",paused:"Paused",idle:"Idle",noFile:"No file selected",
+  elapsedLbl:"Elapsed",remainingLbl:"Remaining",
+  temperature:"Temperature",nozzle:"Nozzle",bed:"Bed",target:"target",off:"off",
+  nozzleTempAria:"Nozzle temperature",bedTempAria:"Bed temperature",
+  heatBtn:"Heat",coolBtn:"Cool down",
+  headPos:"Head position",
+  yPlus:"Y plus",yMinus:"Y minus",xPlus:"X plus",xMinus:"X minus",
+  homeXY:"Home X and Y",homeZ:"Home Z",zPlus:"Z plus",zMinus:"Z minus",
+  step:"Step, mm",homeAll:"Home all axes",
+  filament:"Filament",load:"Load",unload:"Unload",length:"Length, mm",
+  filIdleOnly:"Available while the printer is idle.",
+  filHot:"Nozzle is hot — ready to load or unload.",
+  filCold:"Loading unlocks once the nozzle reaches 180 °C.",
+  chartTitle:"Temperature chart",chartAria:"Nozzle and bed temperature chart",
+  chartAgo:"−20 min",chartNow:"now",legendDashed:"dashed — target, last 20 min",
+  filesTitle:"SD card files",refresh:"Refresh list",
+  filesHintDefault:"The list is only requested on click, and only while idle.",
+  filesRequesting:"Requesting…",filesCount:n=>"Files: "+n,filesEmpty:"No G-code files on the card.",
+  printBtn:"Print",deleteBtn:"Delete",confirmBtn:"Confirm",
+  bridgeDown:"Bridge not responding",printStarted:"Print started",fileDeleted:"File deleted",genericError:"Error",
+  journalTitle:"Print log",journalEmpty:"Nothing yet.",done:"Done",stopped:n=>"Stopped, "+n+"%",
+  sent:"Sent",enterTemp:"Enter a temperature",saved:"Saved",save:"Save",
+  printerIpPh:"Printer IP, e.g. 192.168.1.50",printerIpAria:"Printer IP",portAria:"Port",
+  cfgTitle:"Printer address",cfgAria:"Settings",langSwitchTitle:"Switch language",
+ },
+};
+let lang=localStorage.getItem("ui_lang")||(navigator.language||"").toLowerCase().startsWith("ru")?"ru":"en";
+if(!STRINGS[lang])lang="en";
+
+function applyLang(){
+  const S=STRINGS[lang];
+  document.documentElement.lang=lang;
+  document.querySelectorAll("[data-i18n]").forEach(e=>e.textContent=S[e.dataset.i18n]);
+  document.querySelectorAll("[data-i18n-aria]").forEach(e=>e.setAttribute("aria-label",S[e.dataset.i18nAria]));
+  document.querySelectorAll("[data-i18n-title]").forEach(e=>e.title=S[e.dataset.i18nTitle]);
+  $("cfgBtn").title=S.cfgTitle;$("cfgBtn").setAttribute("aria-label",S.cfgAria);
+  $("cfgHost").placeholder=S.printerIpPh;$("cfgHost").setAttribute("aria-label",S.printerIpAria);
+  $("cfgPort").setAttribute("aria-label",S.portAria);
+  $("tn").placeholder=S.nozzleC||("Nozzle, °C");$("tn").setAttribute("aria-label",S.nozzleTempAria);
+  $("tb").placeholder=S.bedC||("Bed, °C");$("tb").setAttribute("aria-label",S.bedTempAria);
+  $("lens").setAttribute("aria-label",S.length);
+  $("chart").setAttribute("aria-label",S.chartAria);
+  document.querySelectorAll(".jog").forEach(b=>{
+    const k=b.dataset.axis==="y"?(b.dataset.sign==="1"?"yPlus":"yMinus"):b.dataset.axis==="x"?(b.dataset.sign==="1"?"xPlus":"xMinus"):(b.dataset.sign==="1"?"zPlus":"zMinus");
+    b.setAttribute("aria-label",S[k]);
+  });
+  document.querySelector('[data-act*="\\"axes\\":\\"xy\\""]').title=S.homeXY;
+  document.querySelector('[data-act*="\\"axes\\":\\"xy\\""]').setAttribute("aria-label",S.homeXY);
+  document.querySelector('[data-act*="\\"axes\\":\\"z\\""]').title=S.homeZ;
+  $("langBtn").textContent=lang==="ru"?"EN":"RU";
+  $("langBtn").title=S.langSwitchTitle;
+  $("langBtn").setAttribute("aria-label",S.langSwitchTitle);
+  if(lastStatus)render(lastStatus);else{setTitle({});}
+  loadFiles();loadJournal();drawChart();
+}
+$("langBtn").onclick=()=>{lang=lang==="ru"?"en":"ru";localStorage.setItem("ui_lang",lang);applyLang()};
 
 function pill(box,vals,get,set){
   for(const v of vals){const b=document.createElement("button");b.textContent=v;b.dataset.v=v;
@@ -228,7 +326,8 @@ pill($("lens"),[10,50,100],()=>mm,v=>mm=v);
 
 function toast(t,ok){const m=$("msg");m.textContent=t;m.className=(ok?"ok ":"")+"show";clearTimeout(toast.t);toast.t=setTimeout(()=>m.classList.remove("show"),3500)}
 const hms=s=>s==null?"—":[s/3600,s/60%60,s%60].map(x=>String(Math.floor(x)).padStart(2,"0")).join(":");
-const T=t=>t?t[0].toFixed(0)+" °C":"—", TT=t=>t&&t[1]>0?"цель "+t[1].toFixed(0)+" °C":"выключен";
+const T=t=>t?t[0].toFixed(0)+" °C":"—";
+const TT=t=>{const S=STRINGS[lang];return t&&t[1]>0?S.target+" "+t[1].toFixed(0)+" °C":S.off};
 function gauge(key,t){
   const pct=v=>Math.max(0,Math.min(100,v/MAX[key]*100))+"%";
   $(key+"G").style.height=t?pct(t[0]):"0";
@@ -237,8 +336,8 @@ function gauge(key,t){
 }
 
 
-// Обратный отсчёт: оценку полного времени обновляем только при смене процента,
-// между опросами время идёт по часам страницы, поэтому цифры не прыгают.
+// Countdown: the full-time estimate updates only when the percentage changes;
+// between polls the clock runs on the page's own timer, so the numbers don't jump.
 let est=null,anchor=null;
 function clock(d){
   const ok=d.state==="printing"&&d.progress>0&&d.elapsed!=null;
@@ -256,16 +355,18 @@ function tick(){
 setInterval(tick,1000);
 
 function render(d){
+  const S=STRINGS[lang];
   const was=state;
+  lastStatus=d;
   state=d.error?null:d.state; nozzle=d.nozzle;
   setTitle(d);addSample(d);
   if(was&&was!=="idle"&&state==="idle")loadJournal();
   document.querySelectorAll("#files button").forEach(e=>e.disabled=state!=="idle");
   const b=$("badge");
   b.className="badge "+(d.error?"err":d.state||"");
-  b.textContent=d.error?"Нет связи":NAMES[d.state]||"Нет данных";
-  $("file").textContent=d.error||d.file||(d.state==="idle"?"Файл не выбран":"");
-  // после завершения прошивка оставляет в M27 значение 99 — это конец печати
+  b.textContent=d.error?S.nolink:(d.state==="printing"?S.printing:d.state==="paused"?S.paused:d.state==="idle"?S.idle:S.nodata);
+  $("file").textContent=d.error||d.file||(d.state==="idle"?S.noFile:"");
+  // after a print finishes the firmware leaves M27 at 99 — that's "done"
   const fin=d.state==="idle"&&d.file&&d.progress>=95;
   const p=fin?100:(d.progress||0);
   $("pct").textContent=d.progress==null?"—":p; $("bar").style.height=p+"%";
@@ -279,18 +380,19 @@ function render(d){
   document.querySelectorAll(".ctl").forEach(e=>e.disabled=!idle);
   document.querySelectorAll(".fil.ctl").forEach(e=>e.disabled=!hot);
   const h=$("filHint");h.className="hint"+(hot?" ok":"");
-  h.textContent=!idle?"Доступно, когда принтер в ожидании.":hot?"Сопло нагрето, можно подавать и выгружать.":"Подача включится, когда сопло нагреется до 180 °C.";
+  h.textContent=!idle?S.filIdleOnly:hot?S.filHot:S.filCold;
 }
 
 
-// ---- заголовок вкладки
+// ---- tab title
 function setTitle(d){
+  const S=STRINGS[lang];
   const n=d.nozzle?Math.round(d.nozzle[0])+"°":"";
-  document.title=d.error?"Нет связи · Принтер":d.state==="printing"?"Печатает "+(d.progress||0)+"% · "+n:
-    d.state==="paused"?"Пауза "+(d.progress||0)+"%":d.state==="idle"?"Ожидание"+(n?" · "+n:""):"Принтер";
+  document.title=d.error?S.nolink+" · "+S.appTitle:d.state==="printing"?S.printing+" "+(d.progress||0)+"% · "+n:
+    d.state==="paused"?S.paused+" "+(d.progress||0)+"%":d.state==="idle"?S.idle+(n?" · "+n:""):S.appTitle;
 }
 
-// ---- график: точки хранятся в localStorage, чтобы переживать перезагрузку страницы
+// ---- chart: points are kept in localStorage so they survive a page reload
 const WIN=1200;
 let samples=[];
 try{samples=JSON.parse(localStorage.getItem("samples")||"[]")}catch(e){}
@@ -304,12 +406,13 @@ function addSample(d){
   drawChart();
 }
 function drawChart(){
+  const S=STRINGS[lang];
   const W=600,H=170,L=34,R=8,Tp=8,B=18,now=Date.now()/1000,svg=$("chart");
   const top=Math.max(60,Math.ceil(Math.max(...samples.flatMap(s=>[s[1],s[2],s[3],s[4]]),0)/50)*50);
   const x=t=>L+(1-(now-t)/WIN)*(W-L-R), y=v=>Tp+(1-v/top)*(H-Tp-B);
   let g="";
   for(let v=0;v<=top;v+=top>150?100:50)g+=`<line class="gr" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-5}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
-  g+=`<text x="${L}" y="${H-3}">−20 мин</text><text x="${W-R}" y="${H-3}" text-anchor="end">сейчас</text>`;
+  g+=`<text x="${L}" y="${H-3}">${S.chartAgo}</text><text x="${W-R}" y="${H-3}" text-anchor="end">${S.chartNow}</text>`;
   const line=(i,c,cls)=>samples.length<2?"":`<polyline class="${cls}" stroke="${c}" points="${samples.map(s=>x(s[0]).toFixed(1)+","+y(s[i]).toFixed(1)).join(" ")}"/>`;
   g+=line(3,"#ffa94d","tg")+line(4,"#58b9e6","tg")+line(1,"#ffa94d","ln")+line(2,"#58b9e6","ln");
   const e=samples[samples.length-1];
@@ -321,52 +424,53 @@ function drawChart(){
   svg.innerHTML=g;
 }
 setInterval(drawChart,10000);
-drawChart();
 
-// ---- файлы на SD
-let confirmBtn=null;
-function twoStep(btn,label,run){
+// ---- SD card files
+function twoStep(btn,run){
   const orig=btn.textContent;
   btn.onclick=()=>{
     if(btn.dataset.armed){clearTimeout(btn.t);delete btn.dataset.armed;btn.textContent=orig;return run()}
-    btn.dataset.armed="1";btn.textContent="Подтвердить";
+    btn.dataset.armed="1";btn.textContent=STRINGS[lang].confirmBtn;
     btn.t=setTimeout(()=>{delete btn.dataset.armed;btn.textContent=orig},4000);
   };
 }
 async function fileAct(action,name){
+  const S=STRINGS[lang];
   try{
     const r=await fetch("/cmd",{method:"POST",headers:{"Content-Type":"application/json","X-Bridge":"1"},body:JSON.stringify({action,name})});
     const j=await r.json();
-    if(!r.ok)return toast(j.error||"Ошибка");
-    toast(action==="print_file"?"Печать запущена":"Файл удалён",true);
+    if(!r.ok)return toast(j.error||S.genericError);
+    toast(action==="print_file"?S.printStarted:S.fileDeleted,true);
     if(action==="delete_file")loadFiles();else setTimeout(poll,1500);
-  }catch(e){toast("Мостик не отвечает")}
+  }catch(e){toast(S.bridgeDown)}
 }
 async function loadFiles(){
+  const S=STRINGS[lang];
   const box=$("files"),hint=$("filesHint");
-  hint.textContent="Запрашиваю…";
+  hint.textContent=S.filesRequesting;
   try{
     const r=await fetch("/files"),j=await r.json();
-    if(!r.ok){box.textContent="";hint.textContent=j.error||"Ошибка";return}
-    hint.textContent=j.files.length?"Файлов: "+j.files.length:"";
+    if(!r.ok){box.textContent="";hint.textContent=j.error||S.genericError;return}
+    hint.textContent=j.files.length?S.filesCount(j.files.length):"";
     box.textContent="";
-    if(!j.files.length){const e=document.createElement("div");e.className="empty";e.textContent="На карте нет G-code файлов.";box.appendChild(e)}
+    if(!j.files.length){const e=document.createElement("div");e.className="empty";e.textContent=S.filesEmpty;box.appendChild(e)}
     for(const name of j.files){
       const row=document.createElement("div");row.className="row";
       const nm=document.createElement("span");nm.className="nm";nm.textContent=name;
-      const pr=document.createElement("button");pr.className="cool";pr.textContent="Печатать";
-      const del=document.createElement("button");del.className="danger";del.textContent="Удалить";
-      twoStep(pr,"Печатать",()=>fileAct("print_file",name));
-      twoStep(del,"Удалить",()=>fileAct("delete_file",name));
+      const pr=document.createElement("button");pr.className="cool";pr.textContent=S.printBtn;
+      const del=document.createElement("button");del.className="danger";del.textContent=S.deleteBtn;
+      twoStep(pr,()=>fileAct("print_file",name));
+      twoStep(del,()=>fileAct("delete_file",name));
       row.append(nm,pr,del);box.appendChild(row);
     }
-  }catch(e){hint.textContent="Мостик не отвечает"}
+  }catch(e){hint.textContent=S.bridgeDown}
 }
 $("reloadFiles").onclick=loadFiles;
 
-// ---- журнал
-const dt=s=>new Date(s*1000).toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+// ---- journal
+const dt=s=>new Date(s*1000).toLocaleString(lang==="ru"?"ru-RU":"en-GB",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
 async function loadJournal(){
+  const S=STRINGS[lang];
   try{
     const j=await (await fetch("/history")).json(),box=$("journal");
     if(!j.history.length)return;
@@ -377,29 +481,29 @@ async function loadJournal(){
       const meta=document.createElement("span");meta.className="meta";
       meta.textContent=dt(h.started)+" · "+hms(h.duration);
       const res=document.createElement("span");res.className="res "+h.result;
-      res.textContent=h.result==="done"?"Готово":"Прервано, "+h.progress+"%";
+      res.textContent=h.result==="done"?S.done:S.stopped(h.progress);
       row.append(nm,meta,res);box.appendChild(row);
     }
   }catch(e){}
 }
-loadJournal();
 
 let timer=null;
 async function poll(){
   clearTimeout(timer);
-  if(document.hidden)return; // не трогаем принтер, пока вкладка не видна
-  try{render(await (await fetch("/status")).json())}catch(e){render({error:"Мостик не отвечает"})}
-  timer=setTimeout(poll,state==="printing"?5000:10000); // в простое реже: не мешаем загрузке файла
+  if(document.hidden)return; // don't touch the printer while the tab isn't visible
+  try{render(await (await fetch("/status")).json())}catch(e){render({error:STRINGS[lang].bridgeDown})}
+  timer=setTimeout(poll,state==="printing"?5000:10000); // less often while idle, so it doesn't interfere with file uploads
 }
 document.addEventListener("visibilitychange",poll);
 
 async function act(body){
+  const S=STRINGS[lang];
   try{
     const r=await fetch("/cmd",{method:"POST",headers:{"Content-Type":"application/json","X-Bridge":"1"},body:JSON.stringify(body)});
     const j=await r.json();
-    if(r.ok){toast("Отправлено",true);setTimeout(async()=>{try{render(await (await fetch("/status")).json())}catch(e){}},1200)}
-    else toast(j.error||"Ошибка");
-  }catch(e){toast("Мостик не отвечает")}
+    if(r.ok){toast(S.sent,true);setTimeout(async()=>{try{render(await (await fetch("/status")).json())}catch(e){}},1200)}
+    else toast(j.error||S.genericError);
+  }catch(e){toast(S.bridgeDown)}
 }
 document.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>act(JSON.parse(b.dataset.act)));
 document.querySelectorAll(".jog").forEach(b=>b.onclick=()=>act({action:"jog",axis:b.dataset.axis,dist:step*b.dataset.sign}));
@@ -408,10 +512,10 @@ $("setT").onclick=()=>{
   const body={action:"preheat"};
   if($("tn").value!=="")body.nozzle=+$("tn").value;
   if($("tb").value!=="")body.bed=+$("tb").value;
-  if(body.nozzle===undefined&&body.bed===undefined)return toast("Введите температуру");
+  if(body.nozzle===undefined&&body.bed===undefined)return toast(STRINGS[lang].enterTemp);
   act(body);
 };
-// Настройка адреса есть только в плагине Orca: у отдельного мостика /config нет.
+// The address field only exists inside the Orca plugin: a standalone bridge has no /config.
 (async()=>{
   try{
     const r=await fetch("/config");if(!r.ok)return;
@@ -423,10 +527,11 @@ $("setT").onclick=()=>{
     $("cfgSave").onclick=async()=>{
       const r=await fetch("/config",{method:"POST",body:JSON.stringify({host:$("cfgHost").value,port:+$("cfgPort").value})});
       const j=await r.json();
-      if(!r.ok)return toast(j.error||"Ошибка");
-      toast("Сохранено",true);$("cfg").classList.remove("open");poll();loadJournal();
+      if(!r.ok)return toast(j.error||STRINGS[lang].genericError);
+      toast(STRINGS[lang].saved,true);$("cfg").classList.remove("open");poll();loadJournal();
     };
   }catch(e){}
 })();
+applyLang();
 poll();
 </script></html>
