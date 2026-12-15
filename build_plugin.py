@@ -43,3 +43,11 @@ if __name__ == "__main__":
     installer.write_text((root / "installer_template.sh").read_text(encoding="utf-8").replace("@PLUGIN@\n", plugin.rstrip("\n") + "\n"), encoding="utf-8")
     installer.chmod(0o755)
     print(installer)
+    # Self-installing Windows launcher with the plugin embedded.
+    assert "@@MKS_PLUGIN_START@@" not in plugin
+    installer_win = out.parent / "Установить MKS Printer.bat"
+    installer_win.write_text(
+        (root / "installer_template_windows.bat").read_text(encoding="utf-8").replace("@PLUGIN@\n", plugin.rstrip("\n") + "\n"),
+        encoding="utf-8",
+    )
+    print(installer_win)

@@ -28,5 +28,5 @@ MKS_PLUGIN_EOF_7f3a
 echo "Готово: $TARGET/mks_printer.py"
 echo
 echo "Дальше: запустите OrcaSlicer, включите плагин «MKS Printer» в окне Plugins,"
-echo "подтвердите запрос прав и введите IP принтера на вкладке «Принтер»."
+echo "подтвердите запрос прав и введите IP принтера на вкладке «MKS Printer»."
 read -n 1 -s -r -p "Нажмите любую клавишу..."; echo
