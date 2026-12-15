@@ -9,6 +9,7 @@ app, nothing running in the background.
 
 ## Features
 
+- Bilingual UI (Russian / English) with a language switch in the header.
 - Print status: progress, elapsed/remaining time, file name.
 - Nozzle and bed temperatures — current values and a chart for the last
   20 minutes.
