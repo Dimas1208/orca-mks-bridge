@@ -1,0 +1,11 @@
+history.jsonl
+history.jsonl.current
+bridge.log
+plugin/
+__pycache__/
+*.pyc
+.DS_Store
+*.env
+secrets/
+*.key
+credentials.json
