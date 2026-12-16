@@ -7,7 +7,7 @@ module (tested on a **Flying Bear Ghost 6**). Shows print status,
 temperatures, the SD card file list, and a log of past prints — no separate
 app, nothing running in the background.
 
-![MKS Printer tab inside OrcaSlicer](docs/screenshot.png)
+![MKS Printer tab inside OrcaSlicer](docs/screenshot-en.png)
 
 ## Features
 
