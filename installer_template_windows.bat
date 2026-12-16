@@ -1,5 +1,6 @@
 @echo off
 setlocal
+chcp 65001 >nul
 rem Установщик плагина «MKS Printer» для OrcaSlicer (Windows). Плагин вшит в этот файл.
 rem ORCA_DATA_DIR можно задать, чтобы поставить плагин в другое место (тогда проверка запущенной Orca пропускается).
 title Установка плагина MKS Printer для OrcaSlicer
@@ -28,12 +29,12 @@ if "%ORCA_DATA_DIR%"=="" if not exist "%DATA%" (
 set "TARGET=%DATA%\orca_plugins\mks_printer"
 if not exist "%TARGET%" mkdir "%TARGET%"
 
-powershell -NoProfile -ExecutionPolicy Bypass -Command ^
-  "$lines = Get-Content -LiteralPath '%~f0' -Encoding UTF8;" ^
-  "$start = ($lines | Select-String -Pattern '^@@MKS_PLUGIN_START@@$').LineNumber;" ^
-  "Set-Content -LiteralPath '%TARGET%\mks_printer.py' -Value $lines[$start..($lines.Length-1)] -Encoding UTF8"
+set "MKS_SRC=%~f0"
+set "MKS_DEST=%TARGET%\mks_printer.py"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$l=[IO.File]::ReadAllLines($env:MKS_SRC,[Text.Encoding]::UTF8); $i=[Array]::LastIndexOf($l,'@@MKS_PLUGIN_START@@'); if($i -lt 0){exit 2}; $t=($l[($i+1)..($l.Length-1)] -join [char]10)+[char]10; if(-not $t.StartsWith('# /// script') -or $t.Length -lt 1000){exit 3}; [IO.File]::WriteAllText($env:MKS_DEST,$t,(New-Object Text.UTF8Encoding($false)))"
 if errorlevel 1 (
-  echo Не удалось записать плагин.
+  echo Не удалось извлечь плагин из установщика.
+  echo Запускайте готовый файл "Установить MKS Printer.bat" из релиза или папки plugin, а не шаблон из корня проекта.
   pause
   exit /b 1
 )

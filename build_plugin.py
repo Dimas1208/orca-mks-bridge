@@ -46,8 +46,7 @@ if __name__ == "__main__":
     # Self-installing Windows launcher with the plugin embedded.
     assert "@@MKS_PLUGIN_START@@" not in plugin
     installer_win = out.parent / "Установить MKS Printer.bat"
-    installer_win.write_text(
-        (root / "installer_template_windows.bat").read_text(encoding="utf-8").replace("@PLUGIN@\n", plugin.rstrip("\n") + "\n"),
-        encoding="utf-8",
-    )
+    win_text = (root / "installer_template_windows.bat").read_text(encoding="utf-8").replace("@PLUGIN@\n", plugin.rstrip("\n") + "\n")
+    # CRLF обязателен для cmd.exe (многострочные блоки, метки)
+    installer_win.write_bytes(win_text.replace("\r\n", "\n").replace("\n", "\r\n").encode("utf-8"))
     print(installer_win)

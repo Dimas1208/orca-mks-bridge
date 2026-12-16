@@ -46,8 +46,8 @@ settings, or in your router's list of connected devices.
 
 Download `Установить MKS Printer.bat` from [Releases](../../releases) and
 double-click it — the installer locates OrcaSlicer's data folder
-(`%APPDATA%\OrcaSlicer`) and copies the plugin there. Not yet verified on a
-real machine — if you try it, please report back whether it worked.
+(`%APPDATA%\OrcaSlicer`) and copies the plugin there. Tested on Windows 10 with
+OrcaSlicer 2.5.4.
 
 ### Linux
 

@@ -22,7 +22,7 @@ SHIM = """<script>
   orca.onMessage(m => { const done = pending[m.id]; if (done) { delete pending[m.id]; done(m); } });
   window.fetch = (url, opt) => new Promise(resolve => {
     const id = ++n;
-    const t = setTimeout(() => { delete pending[id]; resolve({ok: false, status: 504, json: async () => ({error: "Плагин не ответил"})}); }, 40000);
+    const t = setTimeout(() => { delete pending[id]; resolve({ok: false, status: 504, json: async () => ({error: "Плагин не ответил"})}); }, 25000);
     pending[id] = m => { clearTimeout(t); resolve({ok: m.code < 400, status: m.code, json: async () => m.data}); };
     orca.postMessage({id, url, body: opt && opt.body ? JSON.parse(opt.body) : null});
   });
@@ -99,16 +99,27 @@ class PrinterPage(orca.pages.PagesPluginCapabilityBase):
         return PAGE.replace("<main>", SHIM + "<main>", 1)
 
     def on_message(self, data):
+        if isinstance(data, str):  # tolerate a host that hands over raw JSON text
+            try:
+                data = json.loads(data)
+            except ValueError:
+                return
         if not isinstance(data, dict) or "id" not in data:
             return
+
         def work():
             try:
                 code, body = route(data)
             except Exception as exc:  # keep the tab alive whatever the printer does
                 code, body = 500, {"error": f"Ошибка плагина: {exc}"}
             self.post_message({"id": data["id"], "code": code, "data": body})
+
+        # Settings are a tiny local file: answer on the calling thread so the address form always appears.
+        # Printer queries can take seconds, so those run on a worker thread.
+        if data.get("url") == "/config":
+            work()
+            return
         try:
-            # a printer query can take seconds; do not block Orca's UI thread
             threading.Thread(target=work, daemon=True).start()
         except Exception:
             work()

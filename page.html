@@ -286,7 +286,12 @@ const STRINGS={
   cfgTitle:"Printer address",cfgAria:"Settings",langSwitchTitle:"Switch language",
  },
 };
-let lang=localStorage.getItem("ui_lang")||(navigator.language||"").toLowerCase().startsWith("ru")?"ru":"en";
+// localStorage is blocked in some embedded webviews (Orca on Windows): never let it stop the script
+const store={
+  get(k){try{return localStorage.getItem(k)}catch(e){return null}},
+  set(k,v){try{localStorage.setItem(k,v)}catch(e){}},
+};
+let lang=store.get("ui_lang")||((navigator.language||"").toLowerCase().startsWith("ru")?"ru":"en");
 if(!STRINGS[lang])lang="en";
 
 function applyLang(){
@@ -315,7 +320,7 @@ function applyLang(){
   if(lastStatus)render(lastStatus);else{setTitle({});}
   loadFiles();loadJournal();drawChart();
 }
-$("langBtn").onclick=()=>{lang=lang==="ru"?"en":"ru";localStorage.setItem("ui_lang",lang);applyLang()};
+$("langBtn").onclick=()=>{lang=lang==="ru"?"en":"ru";store.set("ui_lang",lang);applyLang()};
 
 function pill(box,vals,get,set){
   for(const v of vals){const b=document.createElement("button");b.textContent=v;b.dataset.v=v;
@@ -397,14 +402,14 @@ function setTitle(d){
 // ---- chart: points are kept in localStorage so they survive a page reload
 const WIN=1200;
 let samples=[];
-try{samples=JSON.parse(localStorage.getItem("samples")||"[]")}catch(e){}
+try{samples=JSON.parse(store.get("samples")||"[]")}catch(e){}
 function addSample(d){
   if(d.error||!d.nozzle||!d.bed)return;
   const now=Math.round(Date.now()/1000), last=samples[samples.length-1];
   if(last&&now-last[0]<3)return;
   samples.push([now,d.nozzle[0],d.bed[0],d.nozzle[1]||0,d.bed[1]||0]);
   samples=samples.filter(s=>now-s[0]<=WIN);
-  try{localStorage.setItem("samples",JSON.stringify(samples))}catch(e){}
+  store.set("samples",JSON.stringify(samples))
   drawChart();
 }
 function drawChart(){
