@@ -75,6 +75,9 @@ version, OrcaSlicer version, and whatever the **Diagnostics** tab in the
 Plugins window shows (if the plugin failed to load at all) or the error
 text shown on the **MKS Printer** tab.
 
+If it works, tell us too: a short note in [Issues](../../issues) with your OS,
+OrcaSlicer version and printer model helps others know what's been tested.
+
 ## Building from source
 
 Only Python 3 is required (standard library, no external packages):
