@@ -24,8 +24,7 @@ app, nothing running in the background.
 
 ## Installation (macOS)
 
-1. Download `Установить MKS Printer.command` from [Releases](../../releases)
-   or from this repo's `plugin/` folder.
+1. Download `MKS.Printer.command` from [Releases](../../releases/latest).
 2. Double-click it. A Terminal window opens and copies the plugin into
    OrcaSlicer's plugin folder.
    - If macOS refuses to run it ("unknown developer"), right-click it →
@@ -46,7 +45,7 @@ settings, or in your router's list of connected devices.
 
 ### Windows
 
-Download `Установить MKS Printer.bat` from [Releases](../../releases) and
+Download `MKS.Printer.bat` from [Releases](../../releases) and
 double-click it — the installer locates OrcaSlicer's data folder
 (`%APPDATA%\OrcaSlicer`) and copies the plugin there. Tested on Windows 10 with
 OrcaSlicer 2.5.4.
