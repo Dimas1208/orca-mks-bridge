@@ -113,9 +113,14 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(bridge.build("jog", {"axis": "z", "dist": 0.1}, self.cold),
                          ["G91", "G0 Z0.1 F600", "G90"])
 
+    def test_jog_allows_z_50(self) -> None:
+        self.assertEqual(bridge.build("jog", {"axis": "z", "dist": 50}, self.cold),
+                         ["G91", "G0 Z50 F600", "G90"])
+        self.assertEqual(bridge.build("jog", {"axis": "z", "dist": -50}, self.cold)[1], "G0 Z-50 F600")
+
     def test_jog_rejects_odd_values(self) -> None:
         for p in ({"axis": "e", "dist": 1}, {"axis": "x", "dist": 7},
-                  {"axis": "z", "dist": 50}, {"axis": "x", "dist": "1;M112"}):
+                  {"axis": "z", "dist": 7}, {"axis": "x", "dist": "1;M112"}):
             with self.assertRaises(ValueError):
                 bridge.build("jog", p, self.cold)
 

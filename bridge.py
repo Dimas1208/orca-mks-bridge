@@ -16,7 +16,6 @@ CACHE_SECONDS = 4.0
 MAX_NOZZLE, MAX_BED = 260, 110
 MIN_EXTRUDE_TEMP = 180
 JOG_STEPS = (0.1, 1, 10, 50)
-Z_MAX_STEP = 10
 FEED_XY, FEED_Z, FEED_E = 3000, 600, 600
 FILAMENT_MM = (10, 50, 100)
 DRIVE = "1:/"  # FlyingBear Ghost: files live on the 1:/ drive (as in the Cura plugin)
@@ -159,7 +158,7 @@ def build(action: str, params: dict[str, Any], status: dict[str, Any]) -> list[s
         axis, dist = params.get("axis"), params.get("dist")
         if axis not in ("x", "y", "z") or isinstance(dist, bool) or not isinstance(dist, (int, float)):
             raise ValueError("Неверное движение")
-        if abs(dist) not in JOG_STEPS or (axis == "z" and abs(dist) > Z_MAX_STEP):
+        if abs(dist) not in JOG_STEPS:
             raise ValueError("Недопустимый шаг")
         feed = FEED_Z if axis == "z" else FEED_XY
         return ["G91", f"G0 {axis.upper()}{dist:g} F{feed}", "G90"]
