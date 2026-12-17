@@ -92,6 +92,8 @@ input::placeholder{color:#5d6675}
 .fil button.ctl.fil{min-height:46px;padding:0 22px;font-weight:600}
 .hint{flex:1;min-width:220px;color:var(--dim);font-size:13px}
 .hint.ok{color:var(--heat)}
+.stepwarn{display:none;color:var(--bad);font-size:13px;margin:4px 0}
+.stepwarn.show{display:block}
 
 #msg{position:fixed;left:50%;bottom:22px;transform:translate(-50%,12px);padding:11px 20px;border-radius:12px;
   background:#4a211e;color:#ffd9d6;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;box-shadow:0 8px 30px rgba(0,0,0,.45)}
@@ -188,6 +190,7 @@ button.danger{background:#3b1e1b;border-color:#7a3a33}button.danger:hover:not(:d
     </div>
    </div>
    <div class="labelled"><span data-i18n="step">Step, mm</span> <span class="seg" id="steps"></span></div>
+   <div class="stepwarn" id="stepWarn" role="alert" data-i18n="stepWarn">Before moving 50 mm, make sure the print head will not collide with the bed.</div>
    <div class="labelled"><button class="ctl" data-act='{"action":"home","axes":"all"}' data-i18n="homeAll">Home all axes</button></div>
   </section>
  </div>
@@ -240,6 +243,7 @@ const STRINGS={
   headPos:"Положение головы",
   yPlus:"Y плюс",yMinus:"Y минус",xPlus:"X плюс",xMinus:"X минус",
   homeXY:"Домой по X и Y",homeZ:"Домой по Z",zPlus:"Z плюс",zMinus:"Z минус",
+  stepWarn:"Перед перемещением на 50 мм убедитесь, что печатающая голова не столкнётся со столом.",
   step:"Шаг, мм",homeAll:"Домой по всем осям",
   filament:"Филамент",load:"Подать",unload:"Выгрузить",length:"Длина, мм",
   filIdleOnly:"Доступно, когда принтер в ожидании.",
@@ -268,6 +272,7 @@ const STRINGS={
   headPos:"Head position",
   yPlus:"Y plus",yMinus:"Y minus",xPlus:"X plus",xMinus:"X minus",
   homeXY:"Home X and Y",homeZ:"Home Z",zPlus:"Z plus",zMinus:"Z minus",
+  stepWarn:"Before moving 50 mm, make sure the print head will not collide with the bed.",
   step:"Step, mm",homeAll:"Home all axes",
   filament:"Filament",load:"Load",unload:"Unload",length:"Length, mm",
   filIdleOnly:"Available while the printer is idle.",
@@ -328,7 +333,8 @@ function pill(box,vals,get,set){
   mark(box,get());
 }
 const mark=(box,v)=>[...box.querySelectorAll("button")].forEach(b=>b.classList.toggle("sel",b.dataset.v==v));
-pill($("steps"),[0.1,1,10,50],()=>step,v=>step=v);
+const showStepWarn=()=>$("stepWarn").classList.toggle("show",step===50);
+pill($("steps"),[0.1,1,10,50],()=>step,v=>{step=v;showStepWarn()});
 pill($("lens"),[10,50,100],()=>mm,v=>mm=v);
 
 function toast(t,ok){const m=$("msg");m.textContent=t;m.className=(ok?"ok ":"")+"show";clearTimeout(toast.t);toast.t=setTimeout(()=>m.classList.remove("show"),3500)}
