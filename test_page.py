@@ -31,5 +31,28 @@ class PageScriptTest(unittest.TestCase):
         self.assertIn("/config", result["calls"])
 
 
+def run_eta(points: list[list[int]]) -> float:
+    """Run etaEnd() from page.html in Node over [[elapsed, percent], ...] and return its result."""
+    html = (ROOT / "page.html").read_text(encoding="utf-8")
+    fn = re.search(r"// ETA-BEGIN\n(.*?)// ETA-END", html, re.S)[1]
+    code = f"const ETA_WINDOW=300;{fn}console.log(etaEnd({json.dumps([{'e': e, 'p': p} for e, p in points])}))"
+    return float(subprocess.run(["node", "-e", code], capture_output=True, text=True, timeout=30, check=True).stdout)
+
+
+@unittest.skipUnless(shutil.which("node"), "node is not installed")
+class EtaTest(unittest.TestCase):
+    def test_single_point_uses_whole_print_pace(self) -> None:
+        self.assertAlmostEqual(run_eta([[100, 10]]), 1000)
+
+    def test_recent_pace_beats_slow_start(self) -> None:
+        # slow first 10 %, then 1 % per 10 s: the end is 90 % * 10 s ahead of the latest point
+        pts = [[600, 10], [610, 11], [620, 12], [630, 13]]
+        self.assertAlmostEqual(run_eta(pts), 630 + 87 * 10)
+
+    def test_stalled_percent_falls_back_to_older_point(self) -> None:
+        # no progress in the last window: fall back to the pace of the whole print (too noisy otherwise)
+        self.assertAlmostEqual(run_eta([[100, 10], [200, 20], [800, 21]]), 800 + 79 * 700 / 11)
+
+
 if __name__ == "__main__":
     unittest.main()

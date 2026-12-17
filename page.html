@@ -349,13 +349,28 @@ function gauge(key,t){
 }
 
 
-// Countdown: the full-time estimate updates only when the percentage changes;
+// Countdown: the finish estimate is recomputed only when the percentage changes;
 // between polls the clock runs on the page's own timer, so the numbers don't jump.
-let est=null,anchor=null;
+// The firmware's percentage is not linear in time (the start of the file is heavy), so the pace
+// is taken from the last ETA_WINDOW seconds, not from the whole print.
+const ETA_WINDOW=300;
+// ETA-BEGIN
+function etaEnd(hist){
+  const c=hist[hist.length-1];
+  let ref=hist.find(h=>c.e-h.e<=ETA_WINDOW&&h.p<c.p);
+  if(!ref)ref=hist.find(h=>h.p<c.p)||{e:0,p:0};
+  return c.e+(100-c.p)*(c.e-ref.e)/(c.p-ref.p);
+}
+// ETA-END
+let est=null,anchor=null,hist=[];
 function clock(d){
   const ok=d.state==="printing"&&d.progress>0&&d.elapsed!=null;
-  if(!ok){est=null;anchor=null;return tick();}
-  if(!est||est.p!==d.progress||d.elapsed<anchor.elapsed)est={p:d.progress,total:d.elapsed*100/d.progress};
+  if(!ok){est=null;anchor=null;hist=[];return tick();}
+  if(anchor&&d.elapsed<anchor.elapsed){est=null;hist=[]}
+  if(!est||est.p!==d.progress){
+    hist.push({e:d.elapsed,p:d.progress});
+    est={p:d.progress,total:etaEnd(hist)};
+  }
   anchor={elapsed:d.elapsed,at:Date.now()};
   tick();
 }
