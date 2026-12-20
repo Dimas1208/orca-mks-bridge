@@ -353,31 +353,60 @@ function gauge(key,t){
 // between polls the clock runs on the page's own timer, so the numbers don't jump.
 // The firmware's percentage is not linear in time (the start of the file is heavy), so the pace
 // is taken from the last ETA_WINDOW seconds, not from the whole print.
-const ETA_WINDOW=300;
+const ETA_WINDOW=300,ETA_MIN=60;
 // ETA-BEGIN
 function etaEnd(hist){
   const c=hist[hist.length-1];
-  let ref=hist.find(h=>c.e-h.e<=ETA_WINDOW&&h.p<c.p);
-  if(!ref)ref=hist.find(h=>h.p<c.p)||{e:0,p:0};
+  let ref=hist.find(h=>c.e-h.e<=ETA_WINDOW&&c.e-h.e>=ETA_MIN&&h.p<c.p);
+  if(!ref)ref=hist.find(h=>c.e-h.e>=ETA_MIN&&h.p<c.p)||{e:0,p:0};
   return c.e+(100-c.p)*(c.e-ref.e)/(c.p-ref.p);
 }
 // ETA-END
-let est=null,anchor=null,hist=[];
-function clock(d){
-  const ok=d.state==="printing"&&d.progress>0&&d.elapsed!=null;
-  if(!ok){est=null;anchor=null;hist=[];return tick();}
+// The firmware refreshes M992 in steps of about 5 s, so a poll can return the same value as the last one.
+// Re-anchoring on it would set the clock back; keep the old anchor until the elapsed time really changes.
+// ANCHOR-BEGIN
+function nextAnchor(anchor,elapsed,now){
+  return anchor&&anchor.elapsed===elapsed?anchor:{elapsed,at:now};
+}
+// ANCHOR-END
+// CLOCK-BEGIN
+function clockStep(s,d,now){
+  const paused=d.state==="paused";
+  const ok=(d.state==="printing"||paused)&&d.progress>0&&d.elapsed!=null;
+  if(!ok)return {est:null,anchor:null,hist:[],paused:false};
+  let {est,anchor,hist}=s;
   if(anchor&&d.elapsed<anchor.elapsed){est=null;hist=[]}
   if(!est||est.p!==d.progress){
-    hist.push({e:d.elapsed,p:d.progress});
+    hist=hist.concat([{e:d.elapsed,p:d.progress}]);
     est={p:d.progress,total:etaEnd(hist)};
   }
-  anchor={elapsed:d.elapsed,at:Date.now()};
+  anchor=(s.paused&&!paused)?{elapsed:d.elapsed,at:now}:nextAnchor(anchor,d.elapsed,now);
+  return {est,anchor,hist,paused};
+}
+// CLOCK-END
+// SLEW-BEGIN
+const SLEW_RATE=2,SLEW_SNAP=120;
+function slew(shown,target,dt){
+  if(shown==null)return target;
+  const diff=target-shown;
+  if(Math.abs(diff)>SLEW_SNAP)return target;
+  const step=SLEW_RATE*dt;
+  return Math.abs(diff)<=step?target:shown+Math.sign(diff)*step;
+}
+// SLEW-END
+let est=null,anchor=null,hist=[],paused=false,shown=null,lastAt=null;
+function clock(d){
+  ({est,anchor,hist,paused}=clockStep({est,anchor,hist,paused},d,Date.now()));
+  if(!est)shown=null;
   tick();
 }
 function tick(){
-  if(!est||!anchor){$("left").textContent="—";return}
-  const now=anchor.elapsed+(Date.now()-anchor.at)/1000;
-  $("left").textContent=hms(Math.max(0,Math.round(est.total-now)));
+  if(!est||!anchor){$("left").textContent="—";lastAt=null;return}
+  const t=Date.now();
+  shown=slew(shown,est.total,paused||lastAt==null?0:(t-lastAt)/1000);
+  lastAt=t;
+  const now=anchor.elapsed+(paused?0:(t-anchor.at)/1000);
+  $("left").textContent=hms(Math.max(0,Math.round(shown-now)));
   $("elapsed").textContent=hms(Math.round(now));
 }
 setInterval(tick,1000);
