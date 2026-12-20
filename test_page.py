@@ -24,6 +24,10 @@ class PageScriptTest(unittest.TestCase):
         self.assertIsNone(result["error"])
         self.assertIn("/config", result["calls"])
 
+    def test_start_does_not_request_the_file_list(self) -> None:
+        # /files costs the printer a status query and M20: only on an explicit click
+        self.assertNotIn("/files", run_page()["calls"])
+
     def test_survives_blocked_local_storage(self) -> None:
         # Orca's Windows webview denies localStorage; the script used to die before its first request
         result = run_page("block-localStorage")

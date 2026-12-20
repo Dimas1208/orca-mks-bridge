@@ -323,7 +323,8 @@ function applyLang(){
   $("langBtn").title=S.langSwitchTitle;
   $("langBtn").setAttribute("aria-label",S.langSwitchTitle);
   if(lastStatus)render(lastStatus);else{setTitle({});}
-  loadFiles();loadJournal();drawChart();
+  if(lastFiles)renderFiles(lastFiles);
+  loadJournal();drawChart();
 }
 $("langBtn").onclick=()=>{lang=lang==="ru"?"en":"ru";store.set("ui_lang",lang);applyLang()};
 
@@ -501,25 +502,33 @@ async function fileAct(action,name){
     if(action==="delete_file")loadFiles();else setTimeout(poll,1500);
   }catch(e){toast(S.bridgeDown)}
 }
+let lastFiles=null;
+function renderFiles(files){
+  const S=STRINGS[lang];
+  const box=$("files"),hint=$("filesHint");
+  lastFiles=files;
+  hint.textContent=files.length?S.filesCount(files.length):"";
+  box.textContent="";
+  if(!files.length){const e=document.createElement("div");e.className="empty";e.textContent=S.filesEmpty;box.appendChild(e)}
+  for(const name of files){
+    const row=document.createElement("div");row.className="row";
+    const nm=document.createElement("span");nm.className="nm";nm.textContent=name;
+    const pr=document.createElement("button");pr.className="cool";pr.textContent=S.printBtn;
+    const del=document.createElement("button");del.className="danger";del.textContent=S.deleteBtn;
+    twoStep(pr,()=>fileAct("print_file",name));
+    twoStep(del,()=>fileAct("delete_file",name));
+    row.append(nm,pr,del);box.appendChild(row);
+  }
+}
+// The list is requested only on an explicit click: every request costs the printer a status query and M20.
 async function loadFiles(){
   const S=STRINGS[lang];
   const box=$("files"),hint=$("filesHint");
   hint.textContent=S.filesRequesting;
   try{
     const r=await fetch("/files"),j=await r.json();
-    if(!r.ok){box.textContent="";hint.textContent=j.error||S.genericError;return}
-    hint.textContent=j.files.length?S.filesCount(j.files.length):"";
-    box.textContent="";
-    if(!j.files.length){const e=document.createElement("div");e.className="empty";e.textContent=S.filesEmpty;box.appendChild(e)}
-    for(const name of j.files){
-      const row=document.createElement("div");row.className="row";
-      const nm=document.createElement("span");nm.className="nm";nm.textContent=name;
-      const pr=document.createElement("button");pr.className="cool";pr.textContent=S.printBtn;
-      const del=document.createElement("button");del.className="danger";del.textContent=S.deleteBtn;
-      twoStep(pr,()=>fileAct("print_file",name));
-      twoStep(del,()=>fileAct("delete_file",name));
-      row.append(nm,pr,del);box.appendChild(row);
-    }
+    if(!r.ok){box.textContent="";lastFiles=null;hint.textContent=j.error||S.genericError;return}
+    renderFiles(j.files);
   }catch(e){hint.textContent=S.bridgeDown}
 }
 $("reloadFiles").onclick=loadFiles;

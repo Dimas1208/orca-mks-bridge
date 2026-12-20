@@ -68,6 +68,13 @@ class ParseTest(unittest.TestCase):
         self.assertIsNone(bridge.parse("junk")["state"])
         self.assertEqual(bridge.parse("M997 IDLE\r\n")["state"], "idle")
 
+    def test_parse_malformed_number_does_not_raise(self) -> None:
+        # one broken field must not take the whole status down
+        s = bridge.parse("M997 PRINTING\r\nM27 40\r\nT0:1.2.3 /200\r\nB:. /60\r\n")
+        self.assertEqual((s["state"], s["progress"]), ("printing", 40))
+        self.assertIsNone(s["nozzle"])
+        self.assertIsNone(s["bed"])
+
     def test_query_sends_only_read_commands(self) -> None:
         p = FakePrinter(PRINTING)
         self.assertEqual(bridge.query("127.0.0.1", p.port)["progress"], 25)
@@ -276,6 +283,21 @@ class JournalTest(unittest.TestCase):
         j2 = bridge.Journal(self.path)
         j2.update(self.st("idle"), now=9000.0)
         self.assertEqual(j2.recent()[0]["file"], "x.gcode")
+
+
+    def test_corrupt_history_line_is_skipped(self) -> None:
+        self.path.write_text('{"file": "a.gcode", "duration": 1}\n{"file": "b.gc\n{"file": "c.gcode", "duration": 3}\n',
+                             encoding="utf-8")
+        self.assertEqual([r["file"] for r in self.j.recent()], ["c.gcode", "a.gcode"])
+
+    def test_broken_state_file_is_ignored(self) -> None:
+        # valid JSON, but not a job record: must not crash on the next poll
+        state = self.path.with_name(self.path.name + ".current")
+        state.write_text('{"file": "x.gcode"}', encoding="utf-8")
+        j = bridge.Journal(self.path)
+        self.assertIsNone(j.current)
+        j.update(self.st("printing", 5, 100), now=1000.0)
+        self.assertEqual(j.current["file"], "x.gcode")
 
 
 class HistoryHttpTest(HttpBase, unittest.TestCase):

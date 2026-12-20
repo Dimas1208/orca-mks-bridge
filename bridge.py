@@ -27,7 +27,7 @@ PAGE = (Path(__file__).parent / "page.html").read_text(encoding="utf-8")
 def parse(text: str) -> dict[str, Any]:
     """Turn raw MKS replies into a status dict; missing values are None."""
     def temps(label: str) -> list[float] | None:
-        m = re.search(rf"\b{label}:\s*([\d.]+)\s*/\s*([\d.]+)", text)
+        m = re.search(rf"\b{label}:\s*(\d+(?:\.\d+)?)\s*/\s*(\d+(?:\.\d+)?)", text)
         return [float(m[1]), float(m[2])] if m else None
 
     state = re.search(r"M997 (IDLE|PRINTING|PAUSE)", text)
@@ -78,9 +78,12 @@ class Journal:
         self.current: dict[str, Any] | None = None
         if self.state_path and self.state_path.exists():
             try:
-                self.current = json.loads(self.state_path.read_text(encoding="utf-8"))
+                saved = json.loads(self.state_path.read_text(encoding="utf-8"))
             except ValueError:
-                self.current = None
+                saved = None
+            # a record without these fields would crash update(): treat it as "no print"
+            if isinstance(saved, dict) and all(k in saved for k in ("file", "started", "elapsed", "progress", "seen")):
+                self.current = saved
 
     def update(self, status: dict[str, Any], now: float | None = None) -> None:
         """Feed one status; errors and unknown states change nothing."""
@@ -119,8 +122,17 @@ class Journal:
         """Newest first."""
         if not self.path or not self.path.exists():
             return []
-        lines = self.path.read_text(encoding="utf-8").splitlines()[-count:]
-        return [json.loads(line) for line in reversed(lines) if line.strip()]
+        records: list[dict[str, Any]] = []
+        for line in reversed(self.path.read_text(encoding="utf-8").splitlines()):
+            try:
+                rec = json.loads(line)
+            except ValueError:  # a line cut short by a power loss must not hide the rest
+                continue
+            if isinstance(rec, dict):
+                records.append(rec)
+            if len(records) == count:
+                break
+        return records
 
 
 def _number(value: Any, low: float, high: float, name: str) -> int:
