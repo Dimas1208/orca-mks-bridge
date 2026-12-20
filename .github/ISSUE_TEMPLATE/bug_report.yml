@@ -1,0 +1,42 @@
+name: Bug report / Проблема
+description: Something doesn't work (можно писать по-русски)
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please don't paste your printer's IP address or other private data. / Не публикуйте IP принтера и личные данные.
+  - type: input
+    id: plugin
+    attributes:
+      label: Plugin version / Версия плагина
+      placeholder: v1.2
+    validations:
+      required: true
+  - type: input
+    id: orca
+    attributes:
+      label: OrcaSlicer version / Версия OrcaSlicer
+      placeholder: 2.5.4
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system / Система
+      placeholder: macOS, Windows 10, Linux
+    validations:
+      required: true
+  - type: input
+    id: printer
+    attributes:
+      label: Printer and MKS firmware / Принтер и прошивка MKS
+      placeholder: Flying Bear Ghost 6, firmware version if known
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened / Что произошло
+      description: What you did, what you expected, what you got. Error text from the MKS Printer tab, or from the Diagnostics tab if the plugin didn't load. Укажите, было ли это во время печати или в простое.
+    validations:
+      required: true

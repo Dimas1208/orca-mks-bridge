@@ -79,6 +79,28 @@ text shown on the **MKS Printer** tab.
 If it works, tell us too: a short note in [Issues](../../issues) with your OS,
 OrcaSlicer version and printer model helps others know what's been tested.
 
+## Compatibility
+
+| What | Status |
+|---|---|
+| OrcaSlicer 2.5.4 | tested |
+| Flying Bear Ghost 6 (MKS WiFi) | tested |
+| macOS | tested, up to v1.2 |
+| Windows 10 | tested on v1.1.1; v1.2 builds from the same sources but hasn't been run on Windows yet |
+| Linux | no installer; not tested |
+| Other printers with an MKS module | not tested |
+
+Used it elsewhere? Tell us in [Issues](../../issues) and we'll add it here.
+
+## Roadmap
+
+Ideas, no dates:
+
+- Check the printer's replies to commands instead of assuming that a sent
+  command was carried out (needs the real replies recorded first).
+- Hook into OrcaSlicer's send-to-print dialog, so the tab can open right
+  after an upload.
+
 ## Building from source
 
 Only Python 3 is required (standard library, no external packages):
