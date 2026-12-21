@@ -12,7 +12,7 @@ HEADER = '''# /// script
 # name = "MKS Printer"
 # description = "Status and control panel for Marlin printers with an MKS WiFi module: temperatures graph, SD files, print journal."
 # author = "local"
-# version = "1.0.0"
+# version = "1.2.1"
 # ///
 '''
 
