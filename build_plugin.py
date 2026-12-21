@@ -10,7 +10,7 @@ HEADER = '''# /// script
 #
 # [tool.orcaslicer.plugin]
 # name = "MKS Printer"
-# description = "Status and control panel for MKS WiFi printers: temperatures graph, SD files, print journal."
+# description = "Status and control panel for Marlin printers with an MKS WiFi module: temperatures graph, SD files, print journal."
 # author = "local"
 # version = "1.0.0"
 # ///

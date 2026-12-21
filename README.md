@@ -7,6 +7,12 @@ module (tested on a **Flying Bear Ghost 6**). Shows print status,
 temperatures, the SD card file list, and a log of past prints — no separate
 app, nothing running in the background.
 
+> **For printers running Marlin firmware.** The MKS WiFi module talks to
+> Marlin over the serial port, and the plugin works through that module. If
+> your printer runs Klipper, you don't need it: Klipper has its own
+> interface (Moonraker with Mainsail/Fluidd), and the plugin is not
+> designed for it.
+
 ![MKS Printer tab inside OrcaSlicer](docs/screenshot-en.png)
 
 ## Features
@@ -84,7 +90,8 @@ OrcaSlicer version and printer model helps others know what's been tested.
 | What | Status |
 |---|---|
 | OrcaSlicer 2.5.4 | tested |
-| Flying Bear Ghost 6 (MKS WiFi) | tested |
+| Flying Bear Ghost 6 (MKS WiFi, Marlin) | tested |
+| Printers on Klipper | not applicable (use Moonraker) |
 | macOS | tested, up to v1.2 |
 | Windows 10 | tested on v1.1.1; v1.2 builds from the same sources but hasn't been run on Windows yet |
 | Linux | no installer; not tested |
